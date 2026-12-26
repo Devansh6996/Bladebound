@@ -1,0 +1,6 @@
+{
+  "name": "Bladebound",
+  "description": "Retro pixel art 2D arcade sword fighting game with real-time Socket.io multiplayer, double jumps, sword clashes, dynamic Web Audio SFX, and chiptune music.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
