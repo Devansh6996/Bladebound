@@ -375,16 +375,31 @@ function getFighterPalette(f: FighterState, slot: 0 | 1, match: MatchState): typ
   }
   const base = slot === 0 ? P1_PAL : f.archetype === 'kage' ? KAGE_PAL : P2_PAL;
   const charId = f.characterId ?? 'default';
+  let pal: typeof P1_PAL;
   if (f.archetype === 'dino') {
-    return { ...base, scarf: DINO_PAL.scaleLight, bladeEdge: CHARACTERS[charId].trailColor };
+    pal = { ...base, scarf: DINO_PAL.scaleLight, bladeEdge: CHARACTERS[charId].trailColor };
+  } else if (charId !== 'default') {
+    pal = buildCharacterPalette(base, charId);
+  } else if (slot === 0) {
+    pal = buildCharacterPalette(P1_PAL, 'default');
+  } else {
+    pal = base;
   }
-  if (charId !== 'default') {
-    return buildCharacterPalette(base, charId);
+  if (match.storyLevel !== undefined) {
+    if (slot === 0) {
+      return { ...pal, indicator: P1_PAL.indicator };
+    }
+    const enemyIndicator =
+      f.characterId === 'shadow_shogun' || f.bossId === 'shadow_shogun' || f.archetype === 'kage'
+        ? KAGE_PAL.indicator
+        : f.characterId === 'iron_brute'
+          ? CHARACTERS.iron_brute.accentColor
+          : f.characterId === 'crimson_fang' || f.bossId === 'crimson_fang'
+            ? CHARACTERS.crimson_fang.accentColor
+            : P2_PAL.indicator;
+    return { ...pal, indicator: enemyIndicator };
   }
-  if (slot === 0) {
-    return buildCharacterPalette(P1_PAL, 'default');
-  }
-  return base;
+  return pal;
 }
 
 export class PixelArenaRenderer {
@@ -4173,7 +4188,7 @@ export class PixelArenaRenderer {
     const loadedAirHurt =
       sheetId === 'default'
         ? getLoadedRoninAirHurtStrip()
-        : sheetId === 'crimson_bandit' && f.bossId === 'crimson_bandit'
+        : sheetId === 'crimson_bandit'
           ? getLoadedCrimsonBanditAirHurtStrip()
           : sheetId === 'iron_brute'
             ? getLoadedIronBruteAirHurtStrip()
@@ -4236,7 +4251,6 @@ export class PixelArenaRenderer {
         : null;
     const canUseBanditStrip =
       sheetId === 'crimson_bandit' &&
-      f.bossId === 'crimson_bandit' &&
       !crimsonBanditAirHurtStrip &&
       f.pose !== 'ko' &&
       (f.dashTimer ?? 0) <= 0 &&
@@ -4997,9 +5011,7 @@ export class PixelArenaRenderer {
 
     const allowKoSprite =
       (spriteId === 'default' && getLoadedRoninAirHurtStrip() !== null) ||
-      (spriteId === 'crimson_bandit' &&
-        f.bossId === 'crimson_bandit' &&
-        getLoadedCrimsonBanditAirHurtStrip() !== null) ||
+      (spriteId === 'crimson_bandit' && getLoadedCrimsonBanditAirHurtStrip() !== null) ||
       (spriteId === 'iron_brute' && getLoadedIronBruteAirHurtStrip() !== null) ||
       (spriteId === 'crimson_fang' && getLoadedCrimsonFangAirHurtStrip() !== null) ||
       (spriteId === 'shadow_shogun' && getLoadedShadowShogunAirHurtStrip() !== null) ||

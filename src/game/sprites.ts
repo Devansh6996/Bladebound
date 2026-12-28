@@ -2715,9 +2715,8 @@ export function getLoadedBloodMoonRexPhase2Strip(): LoadedSpriteStrip | null {
   return bloodMoonRexPhase2Strip;
 }
 
-export function resolveFighterSpriteId(
+function resolveBaseSpriteId(
   f: FighterState,
-  _match: MatchState,
   isExtra = false,
 ): SpriteSheetId {
   if (f.bossId === 'blood_moon_rex' || f.archetype === 'dino') {
@@ -2751,6 +2750,29 @@ export function resolveFighterSpriteId(
     return 'crimson_fang';
   }
   return 'default';
+}
+
+export function resolveFighterSpriteId(
+  f: FighterState,
+  match: MatchState,
+  isExtra = false,
+): SpriteSheetId {
+  const spriteId = resolveBaseSpriteId(f, isExtra);
+  if (match.storyLevel !== undefined) {
+    const playerFighter = match.fighters[0];
+    const isStoryEnemy = isExtra || (playerFighter ? f.id !== playerFighter.id : f.id !== 0);
+    const isSpecificActBoss =
+      f.bossId === 'crimson_fang' ||
+      f.bossId === 'shadow_shogun' ||
+      f.bossId === 'blood_moon_rex';
+    if (isStoryEnemy && !isSpecificActBoss) {
+      const playerSpriteId = playerFighter ? resolveBaseSpriteId(playerFighter, false) : 'default';
+      if (spriteId === playerSpriteId) {
+        return playerSpriteId === 'crimson_bandit' ? 'iron_brute' : 'crimson_bandit';
+      }
+    }
+  }
+  return spriteId;
 }
 
 export function selectStandardFighterFrame(
